@@ -80,6 +80,8 @@ the result written over the dimmed board.
   whenever it can't run. The **3D view** button switches between them mid-game
   (remembered on that device), and `?view=2d` or `?view=3d` in the address
   picks one for a visit. Taps on a phone play the tile under the finger.
+  It announces `first-move`, `game-finished` and `first-win` to the page as
+  `arcade:reached` events, which only the arcade listens for.
 
 How it is built: [view3d.h](view3d.h) says what the 3D board shows, which box
 a press lands on, and how it is sent to the browser's relay (its wire format,
