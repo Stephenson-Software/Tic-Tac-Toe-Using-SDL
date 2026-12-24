@@ -80,6 +80,8 @@ the result written over the dimmed board.
   whenever it can't run. The **3D view** button switches between them mid-game
   (remembered on that device), and `?view=2d` or `?view=3d` in the address
   picks one for a visit. Taps on a phone play the tile under the finger.
+  It announces `first-move`, `game-finished` and `first-win` to the page as
+  `arcade:reached` events, which only the arcade listens for.
 
 How it is built: [view3d.h](view3d.h) says what the 3D board shows, which box
 a press lands on, and how it is sent to the browser's relay (its wire format,
@@ -161,7 +163,8 @@ licence and notices), the licence, this README and a
 README-download.txt saying how to start it; the Windows one also carries the
 SDL2 and SDL2_image DLLs and every other DLL the game loads from MSYS2 (the
 image-format libraries, such as libpng and zlib, and the MinGW runtime), about
-thirty in all. How a release is made:
+thirty in all. The Windows download needs 64-bit Windows 10 or later.
+How a release is made:
 [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Building from source

@@ -71,6 +71,8 @@ async function open(browser, url, device, name) {
   // Count the marks in each PIECES message the game sends (anchors: u32 at byte 12).
   await page.addInitScript(() => {
     window.__pieces = -1;
+    window.__reached = [];  // the arcade milestones the game announced
+    window.addEventListener('arcade:reached', (e) => window.__reached.push(e.detail));
     const hook = () => {
       const api = window.TicTacToe3D;
       if (!api || api.__hooked) return;
@@ -86,6 +88,10 @@ async function open(browser, url, device, name) {
   await page.goto(url);
   await page.waitForFunction(() => document.getElementById('status').textContent === '', null, { timeout: 60000 });
   return { page, context, errors, wasm, name };
+}
+
+async function reached(page) {
+  return page.evaluate(() => window.__reached.join(' '));
 }
 
 async function press(page, how, column, row) {
@@ -115,10 +121,12 @@ async function press(page, how, column, row) {
       check(await page.locator('#view3d').getAttribute('aria-pressed') === 'true', 'desktop: the 3D view button is on');
       await page.screenshot({ path: path.join(shots, 'tic-tac-toe-sdl-web3d-desktop-start.png') });
       check(await marks(page) === 0, 'desktop: the 3D board starts empty');
+      check(await reached(page) === '', 'desktop: no milestone before a move');
       await press(page, 'click', 1, 1);
       check(await marks(page) === 2, 'desktop: a click on the middle tile plays X there, and the computer answers');
       await page.screenshot({ path: path.join(shots, 'tic-tac-toe-sdl-web3d-desktop-after-click.png') });
       const before = await marks(page);
+      check(await reached(page) === 'first-move', 'desktop: the first move is announced, and no more');
       await press(page, 'click', 1, -1);  // the frame's far side and beyond: no box
       check(await marks(page) === before, 'desktop: a click off the board plays nothing');
       // switched to 2D, the game goes on in 2D with the same board
@@ -137,6 +145,9 @@ async function press(page, how, column, row) {
       }
       await page.waitForTimeout(1500);
       await page.screenshot({ path: path.join(shots, 'tic-tac-toe-sdl-web3d-desktop-end.png') });
+      // the computer plays at random, so the game ends in a win, a loss or a tie
+      const milestones = await reached(page);
+      check(/^first-move game-finished( first-win)?$/.test(milestones), `desktop: the finished game is announced once (${milestones})`);
       const hud = await page.evaluate(() => JSON.parse(window.StrataGridRelay.stats()));
       check(hud.state === 'ready' && hud.messages >= 6, `desktop: the relay took the game's messages (${hud.messages})`);
       check(t.errors.length === 0, 'desktop: no errors logged' + (t.errors.length ? ': ' + t.errors.join(' | ') : ''));

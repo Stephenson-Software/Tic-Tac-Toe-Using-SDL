@@ -21,7 +21,8 @@ Starting the game
 Keep the PNG files next to the game and start it from this folder: they are
 loaded by relative path.
 
-  Windows x64: unzip the whole folder first, then double-click tictactoe.exe.
+  Windows x64: needs 64-bit Windows 10 or later. Unzip the whole folder
+  first, then double-click tictactoe.exe.
   All the DLLs it needs, SDL2, SDL2_image and strata.dll among them, are
   in this folder; keep them next to tictactoe.exe. If the game
   closes at once with no message, it could not load its PNG files: check

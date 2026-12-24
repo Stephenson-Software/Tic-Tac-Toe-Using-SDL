@@ -207,13 +207,13 @@ jobs:
       - name: Set up MSYS2 with SDL2 and SDL2_image
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-SDL2
-            mingw-w64-x86_64-SDL2_image
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-sdl2-compat
+            mingw-w64-ucrt-x86_64-sdl2-image
             zip
             unzip
             curl
@@ -233,16 +233,16 @@ jobs:
           dir="dist/TicTacToe-$VERSION-win-x64"
           mkdir -p "$dir"
           cp tictactoe.exe "$dir/"
-          # Every DLL the game loads from MINGW64, found from its import tree.
+          # Every DLL the game loads from UCRT64, found from its import tree.
           # MSYS2's SDL2 is sdl2-compat, which loads SDL3.dll at run time
           # instead of importing it, so ldd does not list it: add it and its
           # own imports.
           binaries="tictactoe.exe"
-          if [ -f /mingw64/bin/SDL3.dll ]; then
-            binaries="$binaries /mingw64/bin/SDL3.dll"
-            cp /mingw64/bin/SDL3.dll "$dir/"
+          if [ -f /ucrt64/bin/SDL3.dll ]; then
+            binaries="$binaries /ucrt64/bin/SDL3.dll"
+            cp /ucrt64/bin/SDL3.dll "$dir/"
           fi
-          ldd $binaries | awk '$3 ~ /\/mingw64\/bin\//{print $3}' | sort -u | while read -r dll; do cp "$dll" "$dir/"; done
+          ldd $binaries | awk '$3 ~ /\/ucrt64\/bin\//{print $3}' | sort -u | while read -r dll; do cp "$dll" "$dir/"; done
           cp viewport.png x.png o.png playerWin.png computerWin.png tie.png "$dir/"
           cp "$STRATA_DIR/bin/strata.dll" "$dir/"
           cp "$STRATA_DIR/LICENSE" "$dir/STRATA-LICENSE.txt"

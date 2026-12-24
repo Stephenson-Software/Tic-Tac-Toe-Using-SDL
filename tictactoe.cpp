@@ -7,6 +7,19 @@
 #include <time.h>
 #include "usageReporting.h"
 #include "view3d_strata.h"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+
+// tells the page how far the player got (an arcade:reached event, which only
+// the arcade listens for); never throws into the game
+EM_JS(void, arcadeReached, (const char* id), {
+	try {
+		window.dispatchEvent(new CustomEvent("arcade:reached", {detail: UTF8ToString(id)}));
+	} catch (e) {}
+});
+#else
+static void arcadeReached(const char*) {}
+#endif
 
 // using declaration
 using namespace std;
@@ -405,6 +418,23 @@ void resultScreen(SDL_Texture* result) {
 	}
 }
 
+// announces each arcade milestone once, from the board's state
+void announceMilestones(const string& result) {
+	static bool moved = false;
+	static bool finished = false;
+	if (!moved && moves > 0) {
+		moved = true;
+		arcadeReached("first-move");
+	}
+	if (!finished && result != "none") {
+		finished = true;
+		arcadeReached("game-finished");
+		if (result == "player") {
+			arcadeReached("first-win");
+		}
+	}
+}
+
 void renderBoxes() {
 	// clear screen
 	SDL_SetRenderDrawColor(renderer, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -516,6 +546,7 @@ void renderBoxes() {
 	show3D(view3d::RESULT_NONE);
 
 	string result = checkForWinner();
+	announceMilestones(result);
 
 	if (result != "none") {
 		// wait 1 second
