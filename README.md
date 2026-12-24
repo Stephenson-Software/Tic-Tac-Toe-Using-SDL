@@ -163,7 +163,8 @@ licence and notices), the licence, this README and a
 README-download.txt saying how to start it; the Windows one also carries the
 SDL2 and SDL2_image DLLs and every other DLL the game loads from MSYS2 (the
 image-format libraries, such as libpng and zlib, and the MinGW runtime), about
-thirty in all. How a release is made:
+thirty in all. The Windows download needs 64-bit Windows 10 or later.
+How a release is made:
 [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Building from source
